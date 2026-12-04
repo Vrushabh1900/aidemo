@@ -1,0 +1,26 @@
+name: Personalized README Generator
+description: Generate a repository-aware README section while retaining existing documentation
+inputs:
+  root:
+    description: Repository directory to document
+    required: false
+    default: .
+  gemini_api_key:
+    description: Optional Gemini API key for AI-generated README content
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Generate README
+      shell: bash
+      env:
+        WHACK_ROOT: ${{ inputs.root }}
+        WHACK_ACTION_PATH: ${{ github.action_path }}
+        GEMINI_API_KEY: ${{ inputs.gemini_api_key }}
+      run: |
+        if [ -n "$GEMINI_API_KEY" ]; then
+          PYTHONPATH="$WHACK_ACTION_PATH${PYTHONPATH:+:$PYTHONPATH}" python -m whacktool readme --root "$WHACK_ROOT" --gemini
+        else
+          PYTHONPATH="$WHACK_ACTION_PATH${PYTHONPATH:+:$PYTHONPATH}" python -m whacktool readme --root "$WHACK_ROOT"
+        fi
